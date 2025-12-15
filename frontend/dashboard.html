@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Finance Tracker</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <sidebar>
+        <h2>FinanceTracker</h2>
+        <ul class="nav-links">
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-house"></i> &nbsp; Dashboard</a></li>
+            <li><a href="transactions.html"><i class="fa-solid fa-money-bill-transfer"></i> &nbsp; Transactions</a></li>
+            <li><a href="budget.html"><i class="fa-solid fa-chart-pie"></i> &nbsp; Budgets</a></li>
+            <li><a href="reports.html"><i class="fa-solid fa-file-invoice-dollar"></i> &nbsp; Reports</a></li>
+        </ul>
+        <div style="margin-top: auto;">
+             <button onclick="logout()" class="btn btn-secondary" style="width: 100%; text-align: left;">
+                <i class="fa-solid fa-right-from-bracket"></i> &nbsp; Logout
+             </button>
+        </div>
+    </sidebar>
+
+    <main>
+        <div class="welcome-header">
+            <div>
+                <h1 style="font-size: 2rem; margin:0;">Dashboard</h1>
+                <p>Welcome back, here's your financial overview.</p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                 <a href="transactions.html" class="btn btn-primary" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-plus"></i> Add Transaction
+                </a>
+                <div class="user-profile">
+                    <span id="usernameDisplay">User</span>
+                    <div class="avatar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Monthly Status -->
+        <div id="statusMessage" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid var(--glass-border);">
+            <p>Loading status...</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Income (This Month)</div>
+                <div class="stat-value" id="income">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Expenses (This Month)</div>
+                <div class="stat-value" id="expenses">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Savings Progress</div>
+                <div class="stat-value" id="savings">$0.00</div>
+            </div>
+             <div class="stat-card">
+                <div class="stat-title">Remaining Budget</div>
+                <div class="stat-value" id="remainingWidget">$0.00</div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+            <!-- Top Categories -->
+            <div class="glass-panel" style="padding: 25px;">
+                <h3><i class="fa-solid fa-chart-pie"></i> Top 3 Spending Categories</h3>
+                <div id="topCategories" style="margin-top: 20px;">
+                    <p>Loading...</p>
+                </div>
+            </div>
+             <!-- Recent Activity (Keep it because user said 'Weekly: View summary', activity is good for that) OR remove if strictly ONLY listed items. 
+                 User said: "Your dashboard should show ONLY: ... Top 3 ... Savings".
+                 But also "Weekly: View summary". 
+                 I will keep Top Categories and maybe small activity list if space permits, or strictly follow list. 
+                 Let's stick to the 5 requested items. Recent Activity is not in the list.
+                 But 'Savings progress' is. 
+                 I'll remove Recent Activity to be safe and compliant.
+             -->
+        </div>
+    </main>
+</div>
+
+<script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
