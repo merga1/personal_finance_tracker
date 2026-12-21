@@ -1,96 +1,86 @@
-const express = require('express');
-require('dotenv').config();
-const app = express();
-const cors = require('cors');
-app.use(cors());
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const authRoutes = require('./routes/authRoutes');
-const transactionRoutes = require('./routes/transactionRoutes');
-const categoryRoutes = require('./routes/categoryRoutes');
-const reportRoutes = require('./routes/reportRoutes');
-const budgetRoutes = require('./routes/budgetRoutes');
-const notificationRoutes = require('./routes/notificationRoutes');
-const reminderRoutes = require('./routes/reminderRoutes');
-const exportRoutes = require('./routes/exportRoutes');
-const syncRoutes = require('./routes/syncRoutes');
-const errorHandler = require('./middleware/errorHandler');
+const http = require('http');
+const app = require('./app');
+const config = require('./config/appConfig');
 const db = require('./config/db');
 const budgetChecker = require('./scripts/check_budgets');
 const remindersRunner = require('./scripts/send_reminders');
-
-// security headers
-app.use(helmet());
-
-// basic rate limiter
-const limiter = rateLimit({
-	windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || String(15 * 60 * 1000), 10), // 15 minutes
-	max: parseInt(process.env.RATE_LIMIT_MAX || '100', 10), // limit each IP to 100 requests per windowMs
-	standardHeaders: true,
-	legacyHeaders: false,
-});
-app.use(limiter);
-
-app.use(express.json());
-
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/transactions', transactionRoutes);
-app.use('/api/categories', categoryRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/budgets', budgetRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/reminders', reminderRoutes);
-app.use('/api/export', exportRoutes);
-app.use('/api/sync', syncRoutes);
-
-// health
-app.get('/health', (req, res) => res.json({ ok: true }));
-
-// error handler
-app.use(errorHandler);
-
-const port = process.env.PORT || 3000;
-
-async function start() {
-	try {
-		if (db && typeof db.testConnection === 'function') {
-			await db.testConnection();
-			console.log('Database connection ok');
-		}
-	} catch (err) {
-		console.error('Unable to connect to database:', err.message || err);
-		process.exit(1);
-	}
-
-	app.listen(port, () => {
-		console.log(`Server running on port ${port}`);
-	});
-}
-
-start();
-
-// Schedule budget checks every hour (can be adjusted). Use a simple interval for now.
 const inactivityChecker = require('./scripts/check_inactivity');
 const monthlyChecker = require('./scripts/check_monthly_summary');
 
-// Schedule budget checks every hour (can be adjusted). Use a simple interval for now.
-setInterval(() => {
-	budgetChecker.checkAllUsers().catch(err => console.error('Scheduled budget check error:', err));
-}, 1000 * 60 * 60);
+let server = null;
+const intervals = [];
 
-// Schedule reminders every minute (adjust in production)
-setInterval(() => {
-	remindersRunner.runOnce().catch(err => console.error('Scheduled reminders error:', err));
-}, 1000 * 60);
+function startSchedulers() {
+  if (!config.jobs.enabled) return;
 
-// Schedule Daily Checks (Inactivity, Monthly Summary) - check every 24 hours (approx)
-// Better to run at specific time, but simple interval works for dev
-setInterval(() => {
-    inactivityChecker.checkInactivity().catch(e => console.error(e));
-    monthlyChecker.checkMonthlySummary().catch(e => console.error(e));
-}, 1000 * 60 * 60 * 24); 
-// Also run them once on startup for demo purposes? Maybe not inactivity to avoid spam on restart.
-// monthlyChecker.checkMonthlySummary(); // safe to run on startup
+  intervals.push(
+    setInterval(() => {
+      budgetChecker.checkAllUsers().catch((err) => console.error('Scheduled budget check error:', err));
+    }, config.jobs.budgetIntervalMs)
+  );
 
-module.exports = app;
+  intervals.push(
+    setInterval(() => {
+      remindersRunner.runOnce().catch((err) => console.error('Scheduled reminders error:', err));
+    }, config.jobs.reminderIntervalMs)
+  );
+
+  intervals.push(
+    setInterval(() => {
+      inactivityChecker.checkInactivity().catch((err) => console.error('Inactivity check error:', err));
+      monthlyChecker.checkMonthlySummary().catch((err) => console.error('Monthly summary check error:', err));
+    }, config.jobs.dailyIntervalMs)
+  );
+}
+
+function stopSchedulers() {
+  while (intervals.length > 0) {
+    clearInterval(intervals.pop());
+  }
+}
+
+async function shutdown(signal) {
+  console.log(`[${config.instanceId}] Received ${signal}, shutting down gracefully...`);
+  stopSchedulers();
+
+  const closeServer = () =>
+    new Promise((resolve) => {
+      if (!server) return resolve();
+      server.close(() => resolve());
+    });
+
+  await closeServer();
+  try {
+    await db.closePool();
+    console.log(`[${config.instanceId}] Database pool closed.`);
+  } catch (err) {
+    console.error('Error closing DB pool:', err.message);
+  }
+  process.exit(0);
+}
+
+async function start() {
+  try {
+    await db.testConnection();
+    console.log(`[${config.instanceId}] Database connection ok`);
+  } catch (err) {
+    console.error(`[${config.instanceId}] Unable to connect to database:`, err.message || err);
+    process.exit(1);
+  }
+
+  server = http.createServer(app);
+  server.listen(config.port, () => {
+    console.log(`[${config.instanceId}] Server running on port ${config.port} (${config.env})`);
+  });
+
+  startSchedulers();
+
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
+}
+
+if (require.main === module) {
+  start();
+}
+
+module.exports = { app, start, shutdown, startSchedulers, stopSchedulers };

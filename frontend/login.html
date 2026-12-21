@@ -8,11 +8,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
   </head>
   <body>
+    <nav class="auth-nav" aria-label="Primary navigation">
+      <a href="index.html" class="brand-link">FinanceTracker</a>
+      <a href="index.html" class="nav-home-link">Back to Home</a>
+    </nav>
+
     <div class="auth-wrapper">
       <div class="auth-container">
         <div class="auth-header">
@@ -41,19 +50,17 @@
             />
           </div>
 
-          <button type="submit" class="btn-primary">Sign In</button>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
         </form>
 
         <p class="auth-footer">
           Don't have an account?
           <a href="register.html">Sign up</a>
         </p>
-        <p class="auth-footer">
-          <a href="index.html">Back to Home</a>
-        </p>
       </div>
     </div>
 
+    <script src="./js/ui.js"></script>
     <script type="module" src="./js/auth.js"></script>
   </body>
 </html>

@@ -2,6 +2,7 @@ const Reminder = require('../models/Reminder');
 const Notification = require('../models/Notification');
 const emailUtil = require('../utils/sendEmail');
 const db = require('../config/db');
+const { toSqlDateTime } = require('../utils/helpers');
 
 async function runOnce() {
   const due = await Reminder.findDue(new Date());
@@ -9,39 +10,59 @@ async function runOnce() {
     try {
       const title = r.title;
       const body = r.body || '';
-      const notif = await Notification.create({ user_id: r.user_id, type: 'reminder', title, body });
-      // try send email
+      const notif = await Notification.create({
+        user_id: r.user_id,
+        type: 'reminder',
+        title,
+        body,
+      });
+
       if (process.env.SMTP_HOST) {
         try {
-          const [urows] = await db.execute('SELECT email FROM users WHERE id = ? LIMIT 1', [r.user_id]);
-          const userEmail = urows && urows[0] && urows[0].email;
+          const [urows] = await db.execute('SELECT email FROM users WHERE id = ? LIMIT 1', [
+            r.user_id,
+          ]);
+          const userEmail = urows[0]?.email;
           if (userEmail) {
             await emailUtil.sendEmail({ to: userEmail, subject: title, text: body });
             await Notification.markSent(notif.id);
           }
         } catch (e) {
-          console.error('Failed to send reminder email', e.message || e);
+          console.error('Failed to send reminder email:', e.message || e);
         }
       }
 
-      // update reminder: set last_sent and reschedule if repeat
-      if (r.repeat === 'none') {
-        await Reminder.update(r.id, { active: 0, last_sent: new Date().toISOString().slice(0,19).replace('T',' ') });
+      const interval = r.repeat_interval || 'none';
+      const nowSql = toSqlDateTime(new Date());
+      if (interval === 'none') {
+        await Reminder.update(r.id, { active: 0, last_sent: nowSql });
       } else {
-        let next = new Date(r.remind_at);
-        if (r.repeat === 'daily') next.setDate(next.getDate() + 1);
-        else if (r.repeat === 'weekly') next.setDate(next.getDate() + 7);
-        else if (r.repeat === 'monthly') next.setMonth(next.getMonth() + 1);
-        await Reminder.update(r.id, { remind_at: next.toISOString().slice(0,19).replace('T',' '), last_sent: new Date().toISOString().slice(0,19).replace('T',' ') });
+        const next = new Date(r.remind_at);
+        if (interval === 'daily') next.setDate(next.getDate() + 1);
+        else if (interval === 'weekly') next.setDate(next.getDate() + 7);
+        else if (interval === 'monthly') next.setMonth(next.getMonth() + 1);
+        await Reminder.update(r.id, {
+          remind_at: toSqlDateTime(next),
+          last_sent: nowSql,
+        });
       }
     } catch (e) {
-      console.error('Failed processing reminder', r.id, e.message || e);
+      console.error('Failed processing reminder:', r.id, e.message || e);
     }
   }
 }
 
 if (require.main === module) {
-  runOnce().then(() => { console.log('Reminders processed'); process.exit(0); }).catch(err => { console.error(err); process.exit(1); });
+  runOnce()
+    .then(async () => {
+      console.log('Reminders processed');
+      await db.closePool();
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 }
 
 module.exports = { runOnce };

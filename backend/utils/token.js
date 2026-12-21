@@ -1,19 +1,15 @@
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
-
-const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
-const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY || '15m';
+const config = require('../config/appConfig');
 
 function signToken(user, opts = {}) {
-  // user should include `id` and `username`
-  const expiresIn = opts.expiresIn || ACCESS_TOKEN_EXPIRY;
-  return jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
+  const expiresIn = opts.expiresIn || config.auth.accessTokenExpiry;
+  return jwt.sign({ id: user.id, username: user.username }, config.auth.jwtSecret, {
     expiresIn,
   });
 }
 
 function verifyToken(token) {
-  return jwt.verify(token, JWT_SECRET);
+  return jwt.verify(token, config.auth.jwtSecret);
 }
 
 module.exports = { signToken, verifyToken };

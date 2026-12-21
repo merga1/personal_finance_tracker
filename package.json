@@ -1,11 +1,16 @@
 {
   "name": "personal-finance-tracker",
   "version": "1.0.0",
-  "description": "",
+  "description": "Full-stack Personal Finance Tracker with REST API, caching, authentication, and cluster support",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "cluster": "node backend/cluster.js",
+    "migrate": "node backend/scripts/run_migrations.js",
+    "seed": "node backend/scripts/seed_global_categories.js",
+    "check:budgets": "node backend/scripts/check_budgets.js",
+    "check:reminders": "node backend/scripts/send_reminders.js"
   },
   "keywords": [],
   "author": "",

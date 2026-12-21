@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminders &amp; Notifications - Finance Tracker</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- App shell (topbar + blue sidebar) rendered dynamically by ui.js -->
+    <main>
+        <div class="welcome-header">
+            <div>
+                <h1>Reminders &amp; Notifications</h1>
+                <p>Stay on top of bills, savings goals, and budget alerts.</p>
+            </div>
+            <div class="user-profile">
+                <span id="usernameDisplay">User</span>
+                <div class="avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+            </div>
+        </div>
+
+        <div class="glass-panel panel-spacing">
+            <h3 id="reminderFormTitle"><i class="fa-solid fa-plus-circle"></i> Create Reminder</h3>
+            <form id="reminderForm" class="form-grid">
+                <div class="form-group">
+                    <label for="remTitle">Title</label>
+                    <input type="text" id="remTitle" placeholder="e.g. Pay rent" required>
+                </div>
+                <div class="form-group">
+                    <label for="remind_at">Date &amp; Time</label>
+                    <input type="datetime-local" id="remind_at" required>
+                </div>
+                <div class="form-group">
+                    <label for="repeat">Repeat</label>
+                    <select id="repeat" class="form-select">
+                        <option value="none">One-time</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group form-span-full">
+                    <label for="remBody">Notes (optional)</label>
+                    <input type="text" id="remBody" placeholder="Any extra details or amount due">
+                </div>
+                <div class="form-span-full form-actions">
+                    <button type="submit" id="submitReminderBtn" class="btn btn-primary">
+                        <i class="fa-solid fa-bell"></i> Save Reminder
+                    </button>
+                    <button type="button" id="cancelReminderBtn" class="btn btn-secondary hidden">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="content-grid">
+            <div class="glass-panel">
+                <h3><i class="fa-regular fa-clock"></i> Your Reminders</h3>
+                <div id="reminderList" style="margin-top: 12px;">
+                    <p>Loading...</p>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h3><i class="fa-solid fa-inbox"></i> Notification Inbox</h3>
+                <div id="notificationList" style="margin-top: 12px;">
+                    <p>Loading...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="./js/ui.js"></script>
+<script type="module" src="./js/reminders.js"></script>
+</body>
+</html>

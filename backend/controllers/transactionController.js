@@ -1,9 +1,14 @@
 const Transaction = require('../models/Transaction');
+const { validateTransaction } = require('../utils/validator');
 
 async function create(req, res, next) {
   try {
+    const errors = validateTransaction(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({ ok: false, message: errors.join('; '), details: errors });
+    }
+
     const { type, amount, date, category_id, description } = req.body;
-    if (!type || !amount || !date) return res.status(400).json({ message: 'type, amount, date required' });
     const trx = await Transaction.create({
       user_id: req.user.id,
       type,
@@ -12,7 +17,7 @@ async function create(req, res, next) {
       category_id: category_id || null,
       description: description || null,
     });
-    res.json({ transaction: trx });
+    res.status(201).json({ transaction: trx });
   } catch (err) {
     next(err);
   }
@@ -21,8 +26,13 @@ async function create(req, res, next) {
 async function list(req, res, next) {
   try {
     const { startDate, endDate, categoryId, type } = req.query;
-    const list = await Transaction.listByUser(req.user.id, { startDate, endDate, categoryId, type });
-    res.json({ transactions: list });
+    const transactions = await Transaction.listByUser(req.user.id, {
+      startDate,
+      endDate,
+      categoryId,
+      type,
+    });
+    res.json({ transactions });
   } catch (err) {
     next(err);
   }
@@ -30,10 +40,9 @@ async function list(req, res, next) {
 
 async function get(req, res, next) {
   try {
-    const { id } = req.params;
-    const trx = await Transaction.findById(id);
-    if (!trx) return res.status(404).json({ message: 'not found' });
-    if (trx.user_id !== req.user.id) return res.status(403).json({ message: 'forbidden' });
+    const trx = await Transaction.findById(req.params.id);
+    if (!trx) return res.status(404).json({ ok: false, message: 'transaction not found' });
+    if (trx.user_id !== req.user.id) return res.status(403).json({ ok: false, message: 'forbidden' });
     res.json({ transaction: trx });
   } catch (err) {
     next(err);
@@ -43,11 +52,24 @@ async function get(req, res, next) {
 async function update(req, res, next) {
   try {
     const { id } = req.params;
-    const { type, amount, date, category_id, description } = req.body;
     const existing = await Transaction.findById(id);
-    if (!existing) return res.status(404).json({ message: 'not found' });
-    if (existing.user_id !== req.user.id) return res.status(403).json({ message: 'forbidden' });
-    const updated = await Transaction.update(id, { type, amount, date, category_id, description });
+    if (!existing) return res.status(404).json({ ok: false, message: 'transaction not found' });
+    if (existing.user_id !== req.user.id) return res.status(403).json({ ok: false, message: 'forbidden' });
+
+    const errors = validateTransaction(req.body, { partial: true });
+    if (errors.length > 0) {
+      return res.status(400).json({ ok: false, message: errors.join('; '), details: errors });
+    }
+
+    const updated = await Transaction.update(id, {
+      type: req.body.type !== undefined ? req.body.type : existing.type,
+      amount: req.body.amount !== undefined ? req.body.amount : existing.amount,
+      date: req.body.date !== undefined ? req.body.date : existing.date,
+      category_id:
+        req.body.category_id !== undefined ? req.body.category_id || null : existing.category_id,
+      description:
+        req.body.description !== undefined ? req.body.description || null : existing.description,
+    });
     res.json({ transaction: updated });
   } catch (err) {
     next(err);
@@ -58,8 +80,8 @@ async function remove(req, res, next) {
   try {
     const { id } = req.params;
     const existing = await Transaction.findById(id);
-    if (!existing) return res.status(404).json({ message: 'not found' });
-    if (existing.user_id !== req.user.id) return res.status(403).json({ message: 'forbidden' });
+    if (!existing) return res.status(404).json({ ok: false, message: 'transaction not found' });
+    if (existing.user_id !== req.user.id) return res.status(403).json({ ok: false, message: 'forbidden' });
     await Transaction.remove(id);
     res.json({ message: 'deleted' });
   } catch (err) {

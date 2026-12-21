@@ -7,9 +7,15 @@
     <link rel="stylesheet" href="./css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+
+<nav class="auth-nav" aria-label="Primary navigation">
+    <a href="index.html" class="brand-link">FinanceTracker</a>
+    <a href="index.html" class="nav-home-link">Back to Home</a>
+</nav>
 
 <div class="auth-wrapper">
     <div class="auth-container">
@@ -23,7 +29,7 @@
                 <label for="username">Username</label>
                 <input type="text" id="username" placeholder="Choose a username" required>
             </div>
-            
+
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="email" id="email" placeholder="Enter your email" required>
@@ -34,18 +40,16 @@
                 <input type="password" id="password" placeholder="Choose a strong password" required>
             </div>
 
-            <button type="submit" class="btn-primary">Sign Up</button>
+            <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
         </form>
 
-        <p class="auth-footer">Already have an account? 
+        <p class="auth-footer">Already have an account?
             <a href="login.html">Sign in</a>
-        </p>
-        <p class="auth-footer">
-            <a href="index.html">Back to Home</a>
         </p>
     </div>
 </div>
 
+<script src="./js/ui.js"></script>
 <script type="module" src="./js/auth.js"></script>
 </body>
 </html>

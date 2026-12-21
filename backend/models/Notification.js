@@ -6,7 +6,7 @@ module.exports = {
       'INSERT INTO notifications (user_id, type, title, body) VALUES (?, ?, ?, ?)',
       [user_id, type, title, body]
     );
-    const [rows] = await pool.execute('SELECT * FROM notifications WHERE id = ?', [result.insertId]);
+    const [rows] = await pool.execute('SELECT * FROM notifications WHERE id = ? LIMIT 1', [result.insertId]);
     return rows[0];
   },
 
@@ -15,7 +15,11 @@ module.exports = {
   },
 
   async listForUser(user_id, limit = 50) {
-    const [rows] = await pool.execute('SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?', [user_id, limit]);
+    const safeLimit = Math.max(1, Math.min(parseInt(limit, 10) || 50, 200));
+    const [rows] = await pool.execute(
+      `SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+      [user_id]
+    );
     return rows;
   },
 };

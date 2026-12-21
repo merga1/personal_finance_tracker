@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Finance Tracker</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- App shell (topbar + blue sidebar) rendered dynamically by ui.js -->
+    <main>
+        <div class="welcome-header">
+            <div>
+                <h1>Categories</h1>
+                <p>Organize spending and configure auto-categorization keywords.</p>
+            </div>
+            <div class="user-profile">
+                <span id="usernameDisplay">User</span>
+                <div class="avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+            </div>
+        </div>
+
+        <div class="glass-panel panel-spacing">
+            <h3 id="categoryFormTitle"><i class="fa-solid fa-plus-circle"></i> Add Custom Category</h3>
+            <form id="categoryForm" class="form-grid">
+                <div class="form-group">
+                    <label for="catName">Category Name</label>
+                    <input type="text" id="catName" placeholder="e.g. Groceries, Subscriptions" required>
+                </div>
+                <div class="form-group">
+                    <label for="catKeywords">Keywords (comma-separated)</label>
+                    <input type="text" id="catKeywords" placeholder="e.g. walmart, trader joe, market">
+                </div>
+                <div class="form-span-full form-actions">
+                    <button type="submit" id="submitCategoryBtn" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Save Category
+                    </button>
+                    <button type="button" id="cancelCategoryBtn" class="btn btn-secondary hidden">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-panel">
+            <h3>All Categories</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Auto-Tag Keywords</th>
+                            <th>Type</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoryList">
+                        <tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--text-muted);">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="./js/ui.js"></script>
+<script type="module" src="./js/categories.js"></script>
+</body>
+</html>
