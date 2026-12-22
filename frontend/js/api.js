@@ -1,7 +1,7 @@
 // Shared API client for Personal Finance Tracker
 
 // Replace this with your deployed backend URL (e.g. https://your-service.onrender.com/api)
-const PROD_API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com/api";
+const PROD_API_BASE = "https://personal-finance-tracker-api-bs8s.onrender.com/api";
 
 function resolveApiBase() {
   if (typeof window === "undefined") return "http://localhost:3000/api";
