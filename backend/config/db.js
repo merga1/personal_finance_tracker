@@ -12,6 +12,7 @@ const pool = mysql.createPool({
   queueLimit: config.db.queueLimit,
   charset: 'utf8mb4_general_ci',
   ssl: config.db.ssl,
+  allowPublicKeyRetrieval: config.db.allowPublicKeyRetrieval,
   timezone: config.db.timezone,
 });
 

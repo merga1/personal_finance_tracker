@@ -1,7 +1,12 @@
+const fs = require('fs');
 const path = require('path');
 const os = require('os');
-require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
-require('dotenv').config(); // allow root .env overrides if present
+const dotenv = require('dotenv');
+
+const backendEnv = path.resolve(__dirname, '..', '.env');
+const rootEnv = path.resolve(__dirname, '..', '..', '.env');
+if (fs.existsSync(backendEnv)) dotenv.config({ path: backendEnv, quiet: true });
+if (fs.existsSync(rootEnv)) dotenv.config({ path: rootEnv, quiet: true });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProd = nodeEnv === 'production';
@@ -10,6 +15,15 @@ const jwtSecret = process.env.JWT_SECRET || '';
 if (!jwtSecret && isProd) {
   throw new Error('JWT_SECRET must be set in production environment');
 }
+
+const dbHost = process.env.DB_HOST || 'localhost';
+const isLocalDbHost = dbHost === 'localhost' || dbHost === '127.0.0.1';
+const allowPublicKeyRetrieval =
+  process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
+    ? true
+    : process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'false'
+      ? false
+      : !isProd && isLocalDbHost;
 
 const config = {
   env: nodeEnv,
@@ -28,7 +42,7 @@ const config = {
     : '*',
 
   db: {
-    host: process.env.DB_HOST || 'localhost',
+    host: dbHost,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'personal_finance',
@@ -36,6 +50,7 @@ const config = {
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10),
     queueLimit: parseInt(process.env.DB_QUEUE_LIMIT || '0', 10),
     ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+    allowPublicKeyRetrieval,
     timezone: process.env.DB_TIMEZONE || 'Z',
   },
 

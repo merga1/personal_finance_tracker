@@ -1,5 +1,4 @@
 const db = require('../config/db');
-require('dotenv').config();
 
 // Transactions CSV export
 async function transactionsCsv(req, res, next) {

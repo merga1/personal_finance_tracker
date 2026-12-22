@@ -1,5 +1,3 @@
-require('dotenv').config();
-
 let nodemailer;
 let transporter = null;
 let nodemailerAvailable = true;
