@@ -1,0 +1,36 @@
+# Render Blueprint for Personal Finance Tracker Backend API
+# Deploy from https://dashboard.render.com -> New -> Blueprint
+services:
+  - type: web
+    name: personal-finance-tracker-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: DB_ALLOW_PUBLIC_KEY_RETRIEVAL
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: personal_finance
+      - key: CORS_ORIGINS
+        sync: false

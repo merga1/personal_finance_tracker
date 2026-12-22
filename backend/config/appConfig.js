@@ -38,7 +38,9 @@ const config = {
         : process.env.TRUST_PROXY || (isProd ? 1 : false),
 
   corsOrigins: process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    ? process.env.CORS_ORIGINS.split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
     : '*',
 
   db: {
@@ -49,7 +51,13 @@ const config = {
     port: parseInt(process.env.DB_PORT || '3306', 10),
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10),
     queueLimit: parseInt(process.env.DB_QUEUE_LIMIT || '0', 10),
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+    ssl:
+      process.env.DB_SSL === 'true'
+        ? {
+            minVersion: 'TLSv1.2',
+            rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+          }
+        : undefined,
     allowPublicKeyRetrieval,
     timezone: process.env.DB_TIMEZONE || 'Z',
   },

@@ -1,8 +1,25 @@
 // Shared API client for Personal Finance Tracker
 
-export const API_BASE =
-  (typeof window !== "undefined" && window.API_BASE) ||
-  "http://localhost:3000/api";
+// Replace this with your deployed backend URL (e.g. https://your-service.onrender.com/api)
+const PROD_API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com/api";
+
+function resolveApiBase() {
+  if (typeof window === "undefined") return "http://localhost:3000/api";
+  if (window.API_BASE) return window.API_BASE.replace(/\/+$/, "");
+
+  const host = window.location.hostname;
+  const isLocal =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "" ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+  return isLocal ? `http://${host || "localhost"}:3000/api` : PROD_API_BASE;
+}
+
+export const API_BASE = resolveApiBase();
 
 export function getToken() {
   return localStorage.getItem("token");
